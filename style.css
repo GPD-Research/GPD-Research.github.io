@@ -375,3 +375,35 @@ footer a {
 .bmi-status .katex {
     font-size: 1.05em;
 }
+
+.book-hero {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+.book-cover {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.book-hero-body p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .book-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .book-cover {
+        max-width: 220px;
+        margin: 0 auto;
+    }
+}
