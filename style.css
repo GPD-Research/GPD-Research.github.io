@@ -364,6 +364,28 @@ footer a {
     margin-top: 0;
 }
 
+.hire {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.25rem;
+}
+
+.hire h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+}
+
+.hire p {
+    margin: 0 0 0.75rem;
+    max-width: 48rem;
+}
+
+.hire .links {
+    margin-bottom: 0;
+}
+
 .bmi-status ul {
     padding-left: 1.2rem;
 }
