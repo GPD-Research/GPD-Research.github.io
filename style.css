@@ -448,3 +448,127 @@ footer a {
         margin: 0 auto;
     }
 }
+
+.pipeline-legend {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+}
+
+.pipeline-legend .swatch-own {
+    color: #2b6cb0;
+    font-weight: 600;
+}
+
+.pipeline-legend .swatch-ext {
+    color: #b7791f;
+    font-weight: 600;
+}
+
+.pipeline-group {
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.pipeline-group h3 {
+    margin: 0 0 0.7rem;
+    font-size: 0.98rem;
+}
+
+.pipeline-track {
+    display: flex;
+    align-items: stretch;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.pipeline-step {
+    flex: 1 1 120px;
+    padding: 0.6rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.pipeline-step.own {
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, 0.07);
+}
+
+.pipeline-step.external {
+    border-color: #d99326;
+    background: rgba(217, 147, 38, 0.09);
+}
+
+.pipeline-step .step-tag {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+}
+
+.pipeline-step.own .step-tag {
+    color: #2563eb;
+}
+
+.pipeline-step.external .step-tag {
+    color: #b45309;
+}
+
+.pipeline-step strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.88rem;
+}
+
+.pipeline-step code {
+    font-size: 0.78rem;
+}
+
+.pipeline-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 1rem;
+    user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    .pipeline-legend .swatch-own,
+    .pipeline-step.own .step-tag {
+        color: #7ab0ff;
+    }
+
+    .pipeline-legend .swatch-ext,
+    .pipeline-step.external .step-tag {
+        color: #f0b45a;
+    }
+
+    .pipeline-step.own {
+        background: rgba(79, 140, 255, 0.13);
+    }
+
+    .pipeline-step.external {
+        background: rgba(212, 148, 58, 0.14);
+    }
+}
+
+@media (max-width: 600px) {
+    .pipeline-track {
+        flex-direction: column;
+    }
+
+    .pipeline-arrow {
+        justify-content: center;
+        transform: rotate(90deg);
+    }
+}

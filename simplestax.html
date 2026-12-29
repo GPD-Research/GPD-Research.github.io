@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SimpleStax", "operatingSystem": "Linux", "applicationCategory": "MultimediaApplication", "url": "https://gpd-research.com/simplestax.html", "description": "SimpleStax is a Linux desktop app that plans an astrophotography night by subject, files the light, dark, flat and bias frames, and calibrates and stacks them automatically.", "publisher": {"@type": "Organization", "name": "GPD Research", "url": "https://gpd-research.com/", "email": "gregorydearth@gmail.com", "@id": "https://gpd-research.com/#org", "founder": {"@type": "Person", "@id": "https://gpd-research.com/#person", "name": "Gregory Phillip Dearth", "url": "https://gpd-research.com/about.html"}}, "downloadUrl": "https://github.com/GPD-Research/SimpleStax/releases/latest/download/simplestax_latest_amd64.deb", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "@id": "https://gpd-research.com/#person", "name": "Gregory Phillip Dearth", "url": "https://gpd-research.com/about.html"}}</script>
 <link rel="icon" href="store/simplestax-icon.svg?v=019d0212">
-<link rel="stylesheet" href="style.css?v=e8aa2656">
+<link rel="stylesheet" href="style.css?v=1ec241a5">
 <script defer src="version.js?v=905d30b0"></script>
 </head>
 <body>
@@ -76,6 +76,106 @@
             saturation and green removal (SCNR), each set from the image and each on a slider before export.</li>
         <li>Exports a finished 16-bit TIFF and PNG, and keeps the linear FITS and TIFF for a full editor.</li>
     </ul>
+
+    <h2>How SimpleStax processes your data</h2>
+    <p class="pipeline-legend">
+        Each workflow hands data cleanly between <span class="swatch-own">SimpleStax's own Python/NumPy
+        preprocessing, stacking &amp; finishing scripts</span> and
+        <span class="swatch-ext">external stacking engines</span>:
+    </p>
+
+    <div class="pipeline-group">
+        <h3>Lunar &amp; Planetary (Video &amp; RAW Bursts)</h3>
+        <div class="pipeline-track">
+            <div class="pipeline-step">
+                <span class="step-tag">Input</span>
+                <strong>Video or RAW burst</strong>
+                <code>.MP4</code>, <code>.MTS</code>, <code>.MOV</code>, <code>.AVI</code>, <code>.MKV</code>, <code>.SER</code>, or RAW stills
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Preprocess (<code>engines/planetary.py</code>)</strong>
+                FFmpeg extraction &amp; AVCHD deinterlacing; bright-object centring &amp; cropping; Laplacian sharpness ranking; CFA calibration for RAW bursts
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step external">
+                <span class="step-tag">External Engine</span>
+                <strong>PlanetarySystemStacker (GPL-3)</strong>
+                Multipoint alignment &amp; lucky-imaging stack of the sharpest N% frames
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Finish (<code>finish.py</code>)</strong>
+                Neutral balance, linear stretch &amp; sharpening &rarr; <code>stack.fits</code>, <code>stack.tif</code>, <code>finished.tif</code>, <code>finished.png</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="pipeline-group">
+        <h3>Moon HDR (Bracketed RAW Stills)</h3>
+        <div class="pipeline-track">
+            <div class="pipeline-step">
+                <span class="step-tag">Input</span>
+                <strong>Bracketed RAWs</strong>
+                Exposure-bracketed RAW stills (&plusmn;1&ndash;2 EV)
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Moon HDR (<code>engines/lunar_hdr.py</code>)</strong>
+                LibRaw (<code>rawpy</code>) decode, CFA calibration, bright-disc centring &amp; phase alignment, EXIF exposure scaling &amp; highlight-weighted 32-bit HDR merge
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Finish (<code>finish.py</code>)</strong>
+                Tone stretch, neutral Moon balance &amp; sharpening &rarr; <code>stack.fits</code>, <code>stack.tif</code>, <code>finished.tif</code>, <code>finished.png</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="pipeline-group">
+        <h3>Deep Sky (Nebulae, Galaxies, Star Fields, Milky Way)</h3>
+        <div class="pipeline-track">
+            <div class="pipeline-step">
+                <span class="step-tag">Input</span>
+                <strong>RAW lights</strong>
+                Lights + optional darks, flats &amp; bias
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Calibrate &amp; Align (<code>engines/deepsky.py</code>)</strong>
+                CFA-grid master dark/flat/bias calibration, LibRaw demosaic &amp; camera colour matrix, star registration via <code>astroalign</code>, sharpness keep-% selection
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Stack &amp; Gradient (<code>engines/deepsky.py</code>)</strong>
+                Leave-one-out &kappa;-&sigma; outlier rejection (satellites &amp; hot pixels) &amp; polynomial light-pollution gradient subtraction
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">&rarr;</div>
+            <div class="pipeline-step own">
+                <span class="step-tag">SimpleStax</span>
+                <strong>Finish (<code>finish.py</code>)</strong>
+                Sky/star measurement, MTF stretch, star colour balance, chroma NR &amp; SCNR &rarr; <code>stack.fits</code>, <code>stack.tif</code>, <code>finished.tif</code>, <code>finished.png</code>
+            </div>
+        </div>
+    </div>
+
+    <h2>Open-source credits</h2>
+    <p>
+        SimpleStax is built on open-source astronomy and imaging tools:
+        <strong>PlanetarySystemStacker</strong> (Rolf Hempel, GPL-3) for planetary and lunar lucky imaging,
+        <strong>FFmpeg</strong> for video decoding and AVCHD deinterlacing,
+        <strong>LibRaw / rawpy</strong> for camera RAW decoding and colour matrices,
+        <strong>astroalign</strong> for star-field registration,
+        <strong>Astropy, NumPy, SciPy, and tifffile</strong> for FITS/TIFF I/O and numerical processing,
+        <strong>PySide6 (Qt 6)</strong> for the native desktop UI, and
+        <strong>CDS SIMBAD</strong> as an online fallback to SimpleStax's built-in Messier declination catalogue.
+    </p>
 
     <h2>Who it is for</h2>
     <p>
